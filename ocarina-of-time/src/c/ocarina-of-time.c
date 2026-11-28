@@ -78,10 +78,15 @@ static void draw_ticks(Layer *layer, GContext *ctx)
       GOvalScaleModeFitCircle,
       i * TICK_ANGLE + TICK_ANGLE_OFFSET
     );
+    
     graphics_context_set_fill_color(ctx, GColorWhite);
     graphics_fill_circle(ctx, tick_point, TICK_OUTER_RADIUS);
-    graphics_context_set_stroke_color(ctx, GColorBlack);
-    graphics_draw_circle(ctx, tick_point, TICK_INNER_RADIUS);
+    graphics_context_set_fill_color(ctx, GColorDarkGray);
+    graphics_fill_circle(ctx, tick_point, TICK_INNER_RADIUS+1);
+    graphics_context_set_fill_color(ctx, GColorBlack);
+    graphics_fill_circle(ctx, tick_point, TICK_INNER_RADIUS);
+    graphics_context_set_fill_color(ctx, GColorWhite);
+    graphics_fill_circle(ctx, tick_point, TICK_INNER_RADIUS-1);
   }
 }
 
