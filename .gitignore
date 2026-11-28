@@ -1,0 +1,5 @@
+.DS_Store
+*.vscode
+build
+.lock-waf_darwin_build
+pebble_screenshot*

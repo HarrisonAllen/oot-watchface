@@ -1,0 +1,123 @@
+{
+  "name": "ocarina-of-time",
+  "author": "Harrison Allen",
+  "version": "1.0.0",
+  "keywords": ["pebble-app"],
+  "private": true,
+  "dependencies": {},
+  "pebble": {
+    "displayName": "ocarina-of-time",
+    "uuid": "0707970f-1522-44ce-a294-5bcc7c8976f7",
+    "sdkVersion": "3",
+    "enableMultiJS": true,
+    "targetPlatforms": [
+      "aplite",
+      "basalt",
+      "chalk",
+      "diorite",
+      "emery",
+      "flint",
+      "gabbro"
+    ],
+    "watchapp": {
+      "watchface": true
+    },
+    "messageKeys": [
+      "dummy"
+    ],
+    "resources": {
+      "media": [
+        {
+            "type": "bitmap", 
+            "name": "BG", 
+            "file": "images/bg.png"
+        },
+        
+
+        {
+          "type": "bitmap",
+          "name": "MEDALLION_LIGHT",
+          "file": "images/medallions/medallion-light.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "MEDALLION_FOREST",
+          "file": "images/medallions/medallion-forest.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "MEDALLION_FIRE",
+          "file": "images/medallions/medallion-fire.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "MEDALLION_WATER",
+          "file": "images/medallions/medallion-water.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "MEDALLION_SPIRIT",
+          "file": "images/medallions/medallion-spirit.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "MEDALLION_SHADOW",
+          "file": "images/medallions/medallion-shadow.png"
+        },
+        
+
+        {
+          "type": "bitmap",
+          "name": "HEART_4_4",
+          "file": "images/heart/heart-4-4.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "HEART_3_4",
+          "file": "images/heart/heart-3-4.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "HEART_2_4",
+          "file": "images/heart/heart-2-4.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "HEART_1_4",
+          "file": "images/heart/heart-1-4.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "HEART_0_4",
+          "file": "images/heart/heart-0-4.png"
+        },
+        
+        {
+          "type": "bitmap",
+          "name": "CHARGE_4_4",
+          "file": "images/heart/charge-4-4.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "CHARGE_3_4",
+          "file": "images/heart/charge-3-4.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "CHARGE_2_4",
+          "file": "images/heart/charge-2-4.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "CHARGE_1_4",
+          "file": "images/heart/charge-1-4.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "CHARGE_0_4",
+          "file": "images/heart/charge-0-4.png"
+        }
+      ]
+    }
+  }
+}
