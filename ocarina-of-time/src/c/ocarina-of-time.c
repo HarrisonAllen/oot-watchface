@@ -64,7 +64,7 @@ static Layer *s_tick_layer;
 #define HAND_X_OFFSET (-1)
 #define HAND_Y_OFFSET (-1)
 static Layer *s_hands_layer;
-#define DEBUG_HANDS true
+#define DEBUG_HANDS false
 
 // Heart (Battery)
 #define HEART_WIDTH 28
