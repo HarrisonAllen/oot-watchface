@@ -3,8 +3,8 @@
 static Window *s_main_window;
 
 // Convenience macros
-#define ANG_TO_X(r, a) ((r) * cos_lookup((a)) / TRIG_MAX_RATIO)
-#define ANG_TO_Y(r, a) ((r) * sin_lookup((a)) / TRIG_MAX_RATIO)
+#define ANG_TO_X(r, a) ((r) * cos_lookup((a) - DEG_TO_TRIGANGLE(90)) / TRIG_MAX_RATIO)
+#define ANG_TO_Y(r, a) ((r) * sin_lookup((a) - DEG_TO_TRIGANGLE(90)) / TRIG_MAX_RATIO)
 
 // Time
 static uint8_t s_minute, s_hour;
