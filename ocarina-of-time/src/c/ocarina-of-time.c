@@ -2,9 +2,6 @@
 
 static Window *s_main_window;
 
-#define Y_OFFSET (PBL_DISPLAY_HEIGHT - 260) / 2
-#define X_OFFSET (PBL_DISPLAY_WIDTH - 260) / 2
-
 // Convenience macros
 #define ANG_TO_X(r, a) ((r) * cos_lookup((a)) / TRIG_MAX_RATIO)
 #define ANG_TO_Y(r, a) ((r) * sin_lookup((a)) / TRIG_MAX_RATIO)
@@ -13,6 +10,8 @@ static Window *s_main_window;
 static uint8_t s_minute, s_hour;
 
 // Background
+#define BG_WIDTH (PBL_DISPLAY_WIDTH)
+#define BG_HEIGHT (PBL_DISPLAY_HEIGHT)
 static BitmapLayer *s_bg_bmap_layer;
 static GBitmap *s_bg_bmap;
 
@@ -218,7 +217,13 @@ static void main_window_load(Window *window)
   GRect bounds = layer_get_bounds(window_layer);
   
   // bg
-  s_bg_bmap_layer = bitmap_layer_create(GRect(0 + X_OFFSET, 0 + Y_OFFSET, 260, 260));
+  GRect bg_rect = GRect(
+    (PBL_DISPLAY_WIDTH - BG_WIDTH) / 2,
+    (PBL_DISPLAY_HEIGHT - BG_HEIGHT) / 2,
+    BG_WIDTH,
+    BG_HEIGHT
+  );
+  s_bg_bmap_layer = bitmap_layer_create(bg_rect);
   s_bg_bmap = gbitmap_create_with_resource(RESOURCE_ID_BG);
   bitmap_layer_set_bitmap(s_bg_bmap_layer, s_bg_bmap);
   layer_add_child(window_layer, bitmap_layer_get_layer(s_bg_bmap_layer));

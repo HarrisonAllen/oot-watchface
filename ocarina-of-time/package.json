@@ -30,7 +30,7 @@
         {
             "type": "bitmap", 
             "name": "BG", 
-            "file": "images/bg.png"
+            "file": "images/backgrounds/bg.png"
         },
         
 
