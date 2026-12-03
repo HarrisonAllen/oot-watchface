@@ -5,6 +5,10 @@ static Window *s_main_window;
 #define Y_OFFSET (PBL_DISPLAY_HEIGHT - 260) / 2
 #define X_OFFSET (PBL_DISPLAY_WIDTH - 260) / 2
 
+// Convenience macros
+#define ANG_TO_X(r, a) ((r) * cos_lookup((a)) / TRIG_MAX_RATIO)
+#define ANG_TO_Y(r, a) ((r) * sin_lookup((a)) / TRIG_MAX_RATIO)
+
 // Time
 static uint8_t s_minute, s_hour;
 
@@ -13,12 +17,12 @@ static BitmapLayer *s_bg_bmap_layer;
 static GBitmap *s_bg_bmap;
 
 // Medallions
-#define MEDALLION_WIDTH 32
-#define MEDALLION_HEIGHT 32
+#define MEDALLION_WIDTH 34
+#define MEDALLION_HEIGHT 34
 #define MEDALLION_COUNT 6
 #define MEDALLION_ANGLE_OFFSET 0
 #define MEDALLION_ANGLE DEG_TO_TRIGANGLE(60)
-#define MEDALLION_RADIUS 15
+#define MEDALLION_RADIUS 17
 #if defined(PBL_ROUND)
 #define MEDALLION_INSET (MEDALLION_RADIUS + 2)
 #else
@@ -43,20 +47,29 @@ static GBitmap *s_medallion_bmaps[MEDALLION_COUNT] = {NULL, NULL, NULL, NULL, NU
 #define TICK_ANGLE_OFFSET DEG_TO_TRIGANGLE(30)
 #define TICK_ANGLE DEG_TO_TRIGANGLE(60)
 #define TICK_INSET (MEDALLION_INSET)
+#define TICK_SHADOW_X 2
+#define TICK_SHADOW_Y 1
 static Layer *s_tick_layer;
 
 // Hands
 #define MINUTE_HAND_INSET (TICK_INSET) // Width is always shorter than height... right?
 #define HOUR_HAND_INSET ((PBL_DISPLAY_WIDTH - ((PBL_DISPLAY_WIDTH - (MINUTE_HAND_INSET * 2)) * 3 / 4)) / 2)
-#define HOUR_HAND_OUTER_WIDTH 8
-#define HOUR_HAND_INNER_WIDTH 6
-#define MINUTE_HAND_OUTER_WIDTH 8
-#define MINUTE_HAND_INNER_WIDTH 6
+#define HOUR_HAND_LENGTH ((PBL_DISPLAY_WIDTH - (HOUR_HAND_INSET * 2)) / 2)
+#define HOUR_HAND_OUTER_WIDTH 9
+#define HOUR_HAND_INNER_WIDTH 5
+#define MINUTE_HAND_OUTER_WIDTH 9
+#define MINUTE_HAND_INNER_WIDTH 5
+#define MINUTE_HAND_LENGTH ((PBL_DISPLAY_WIDTH - (MINUTE_HAND_INSET * 2)) / 2)
+#define HAND_SHADOW_X 2
+#define HAND_SHADOW_Y 1
+#define HAND_X_OFFSET (-1)
+#define HAND_Y_OFFSET (-1)
 static Layer *s_hands_layer;
+#define DEBUG_HANDS true
 
 // Heart (Battery)
-#define HEART_WIDTH 22
-#define HEART_HEIGHT 20
+#define HEART_WIDTH 28
+#define HEART_HEIGHT 24
 static BitmapLayer *s_heart_bmap_layer;
 static GBitmap *s_heart_bmap;
 
@@ -78,11 +91,18 @@ static void draw_ticks(Layer *layer, GContext *ctx)
       GOvalScaleModeFitCircle,
       i * TICK_ANGLE + TICK_ANGLE_OFFSET
     );
+
+    GPoint tick_shadow_point = GPoint(
+      tick_point.x + TICK_SHADOW_X,
+      tick_point.y + TICK_SHADOW_Y
+    );
     
+    // Tick shadow
+    graphics_context_set_fill_color(ctx, GColorBlack);
+    graphics_fill_circle(ctx, tick_shadow_point, TICK_OUTER_RADIUS);
+    // Tick itself
     graphics_context_set_fill_color(ctx, GColorWhite);
     graphics_fill_circle(ctx, tick_point, TICK_OUTER_RADIUS);
-    graphics_context_set_fill_color(ctx, GColorDarkGray);
-    graphics_fill_circle(ctx, tick_point, TICK_INNER_RADIUS+1);
     graphics_context_set_fill_color(ctx, GColorBlack);
     graphics_fill_circle(ctx, tick_point, TICK_INNER_RADIUS);
     graphics_context_set_fill_color(ctx, GColorWhite);
@@ -94,28 +114,53 @@ static void draw_hands(Layer *layer, GContext *ctx)
 {
   graphics_context_set_antialiased(ctx, true);
 
-  // Calculate all of the positions
-  int32_t hour_angle = TRIG_MAX_ANGLE * s_hour / 12 + TRIG_MAX_ANGLE / 12 * s_minute / 60;
-  int32_t minute_angle = TRIG_MAX_ANGLE * s_minute / 60;
-  GRect hour_bounds = GRect(
-    HOUR_HAND_INSET, 
-    HOUR_HAND_INSET, 
-    PBL_DISPLAY_WIDTH - (HOUR_HAND_INSET * 2),
-    PBL_DISPLAY_HEIGHT - (HOUR_HAND_INSET * 2)
+  // Origins
+  GPoint hour_origin = GPoint(
+    PBL_DISPLAY_WIDTH / 2 + HAND_X_OFFSET, 
+    PBL_DISPLAY_HEIGHT / 2 + HAND_Y_OFFSET
   );
-  GRect minute_bounds = GRect(
-    MINUTE_HAND_INSET, 
-    MINUTE_HAND_INSET, 
-    PBL_DISPLAY_WIDTH - (MINUTE_HAND_INSET * 2),
-    PBL_DISPLAY_HEIGHT - (MINUTE_HAND_INSET * 2)
+  GPoint minute_origin = GPoint(
+    PBL_DISPLAY_WIDTH / 2 + HAND_X_OFFSET, 
+    PBL_DISPLAY_HEIGHT / 2 + HAND_Y_OFFSET
   );
-  GPoint hour_origin = grect_center_point(&hour_bounds);
-  GPoint minute_origin = grect_center_point(&minute_bounds);
+  // - Shadow Origins
+  GPoint hour_shadow_origin = GPoint(
+    hour_origin.x + HAND_SHADOW_X,
+    hour_origin.y + HAND_SHADOW_Y
+  );
+  GPoint minute_shadow_origin = GPoint(
+    minute_origin.x + HAND_SHADOW_X,
+    minute_origin.y + HAND_SHADOW_Y
+  );
 
-  GPoint hour_endpoint = gpoint_from_polar(hour_bounds, GOvalScaleModeFitCircle, hour_angle);
-  GPoint minute_endpoint = gpoint_from_polar(minute_bounds, GOvalScaleModeFitCircle, minute_angle);
+  // Endpoints
+  // - Hour
+  int32_t hour_angle = TRIG_MAX_ANGLE * s_hour / 12 + TRIG_MAX_ANGLE / 12 * s_minute / 60;
+  GPoint hour_endpoint = GPoint(
+    hour_origin.x + ANG_TO_X(HOUR_HAND_LENGTH, hour_angle),
+    hour_origin.y + ANG_TO_Y(HOUR_HAND_LENGTH, hour_angle)
+  );
+  printf("  %d, %d", hour_endpoint.x, hour_endpoint.y);
+  GPoint hour_shadow_endpoint = GPoint(
+    hour_endpoint.x + HAND_SHADOW_X,
+    hour_endpoint.y + HAND_SHADOW_Y
+  );
+  // - Minute
+  int32_t minute_angle = TRIG_MAX_ANGLE * s_minute / 60;
+  GPoint minute_endpoint = GPoint(
+    minute_origin.x + ANG_TO_X(MINUTE_HAND_LENGTH, minute_angle),
+    minute_origin.y + ANG_TO_Y(MINUTE_HAND_LENGTH, minute_angle)
+  );
+  GPoint minute_shadow_endpoint = GPoint(
+    minute_endpoint.x + HAND_SHADOW_X,
+    minute_endpoint.y + HAND_SHADOW_Y
+  );
 
   // Hour Hand
+  // - Shadow
+  graphics_context_set_stroke_width(ctx, HOUR_HAND_OUTER_WIDTH);
+  graphics_context_set_stroke_color(ctx, GColorBlack);
+  graphics_draw_line(ctx, hour_shadow_origin, hour_shadow_endpoint);
   // - Outer
   graphics_context_set_stroke_width(ctx, HOUR_HAND_OUTER_WIDTH);
   graphics_context_set_stroke_color(ctx, GColorWhite);
@@ -125,6 +170,10 @@ static void draw_hands(Layer *layer, GContext *ctx)
   graphics_context_set_stroke_color(ctx, GColorBlack);
   graphics_draw_line(ctx, hour_origin, hour_endpoint);
   // Minute Hand
+  // - Shadow
+  graphics_context_set_stroke_width(ctx, MINUTE_HAND_OUTER_WIDTH);
+  graphics_context_set_stroke_color(ctx, GColorBlack);
+  graphics_draw_line(ctx, minute_shadow_origin, minute_shadow_endpoint);
   // - Outer
   graphics_context_set_stroke_width(ctx, MINUTE_HAND_OUTER_WIDTH);
   graphics_context_set_stroke_color(ctx, GColorWhite);
@@ -272,9 +321,17 @@ static void update_time()
   time_t temp = time(NULL);
   struct tm *tick_time = localtime(&temp);
 
-  s_hour = tick_time->tm_hour % 12;
-  s_minute = tick_time->tm_min;
-
+  if (DEBUG_HANDS)
+  {
+    s_hour = tick_time->tm_min % 12;
+    s_minute = tick_time->tm_sec;
+    
+  }
+  else
+  {
+    s_hour = tick_time->tm_hour % 12;
+    s_minute = tick_time->tm_min;
+  }
   layer_mark_dirty(s_hands_layer);
 }
 
@@ -301,7 +358,14 @@ static void init()
   window_stack_push(s_main_window, true);
 
   // minute tick
-  tick_timer_service_subscribe(MINUTE_UNIT, tick_handler);
+  if (DEBUG_HANDS)
+  {
+    tick_timer_service_subscribe(SECOND_UNIT, tick_handler);
+  }
+  else
+  {
+    tick_timer_service_subscribe(MINUTE_UNIT, tick_handler);
+  }
   update_time();
   // battery
   battery_state_service_subscribe(draw_battery);
