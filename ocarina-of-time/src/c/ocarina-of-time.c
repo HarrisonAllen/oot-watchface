@@ -66,6 +66,34 @@ static Layer *s_tick_layer;
 static Layer *s_hands_layer;
 #define DEBUG_HANDS false
 
+// Date Box
+#if defined(PBL_PLATFORM_GABBRO) || defined(PBL_PLATFORM_EMERY)
+#define DATE_BOX_WIDTH 54
+#define DATE_BOX_HEIGHT 25
+#define LETTER_WIDTH 11
+#define LETTER_HEIGHT 15
+#define NUMBER_WIDTH 10
+#define NUMBER_HEIGHT 15
+#define DATE_BOX_ANGLE_TOP 45
+#define DATE_BOX_ANGLE_BOTTOM 135
+#else
+#define DATE_BOX_WIDTH 48
+#define DATE_BOX_HEIGHT 22
+#define LETTER_WIDTH 11
+#define LETTER_HEIGHT 15
+#define NUMBER_WIDTH 10
+#define NUMBER_HEIGHT 15
+#define DATE_BOX_ANGLE_TOP 30
+#define DATE_BOX_ANGLE_BOTTOM 150
+#endif
+#if defined(PBL_PLATFORM_GABBRO) || defined(PBL_PLATFORM_EMERY)
+#define DATE_BOX_INSET (MEDALLION_INSET + MEDALLION_RADIUS + DATE_BOX_WIDTH / 2)
+#else
+#define DATE_BOX_INSET (MEDALLION_INSET + MEDALLION_RADIUS + DATE_BOX_HEIGHT / 2)
+#endif
+static BitmapLayer *s_date_bmap_layer;
+static GBitmap *s_date_bmap;
+
 // Heart (Battery)
 #define HEART_WIDTH 28
 #define HEART_HEIGHT 24
@@ -109,11 +137,13 @@ static void draw_ticks(Layer *layer, GContext *ctx)
   }
 }
 
-static void draw_hands(Layer *layer, GContext *ctx)
+static void draw_face(Layer *layer, GContext *ctx)
 {
-  graphics_context_set_antialiased(ctx, true);
+  // Calc angles
+  int32_t hour_angle = TRIG_MAX_ANGLE * s_hour / 12 + TRIG_MAX_ANGLE / 12 * s_minute / 60;
+  int32_t minute_angle = TRIG_MAX_ANGLE * s_minute / 60;
 
-  // Origins
+  // Calc Origins
   GPoint hour_origin = GPoint(
     PBL_DISPLAY_WIDTH / 2 + HAND_X_OFFSET, 
     PBL_DISPLAY_HEIGHT / 2 + HAND_Y_OFFSET
@@ -132,20 +162,17 @@ static void draw_hands(Layer *layer, GContext *ctx)
     minute_origin.y + HAND_SHADOW_Y
   );
 
-  // Endpoints
+  // Calc Endpoints
   // - Hour
-  int32_t hour_angle = TRIG_MAX_ANGLE * s_hour / 12 + TRIG_MAX_ANGLE / 12 * s_minute / 60;
   GPoint hour_endpoint = GPoint(
     hour_origin.x + ANG_TO_X(HOUR_HAND_LENGTH, hour_angle),
     hour_origin.y + ANG_TO_Y(HOUR_HAND_LENGTH, hour_angle)
   );
-  printf("  %d, %d", hour_endpoint.x, hour_endpoint.y);
   GPoint hour_shadow_endpoint = GPoint(
     hour_endpoint.x + HAND_SHADOW_X,
     hour_endpoint.y + HAND_SHADOW_Y
   );
   // - Minute
-  int32_t minute_angle = TRIG_MAX_ANGLE * s_minute / 60;
   GPoint minute_endpoint = GPoint(
     minute_origin.x + ANG_TO_X(MINUTE_HAND_LENGTH, minute_angle),
     minute_origin.y + ANG_TO_Y(MINUTE_HAND_LENGTH, minute_angle)
@@ -155,7 +182,10 @@ static void draw_hands(Layer *layer, GContext *ctx)
     minute_endpoint.y + HAND_SHADOW_Y
   );
 
-  // Hour Hand
+  // Antialias the hands
+  graphics_context_set_antialiased(ctx, true);
+
+  // Draw Hour Hand
   // - Shadow
   graphics_context_set_stroke_width(ctx, HOUR_HAND_OUTER_WIDTH);
   graphics_context_set_stroke_color(ctx, GColorBlack);
@@ -168,7 +198,8 @@ static void draw_hands(Layer *layer, GContext *ctx)
   graphics_context_set_stroke_width(ctx, HOUR_HAND_INNER_WIDTH);
   graphics_context_set_stroke_color(ctx, GColorBlack);
   graphics_draw_line(ctx, hour_origin, hour_endpoint);
-  // Minute Hand
+
+  // Draw Minute Hand
   // - Shadow
   graphics_context_set_stroke_width(ctx, MINUTE_HAND_OUTER_WIDTH);
   graphics_context_set_stroke_color(ctx, GColorBlack);
@@ -211,6 +242,110 @@ static void draw_battery(BatteryChargeState state) {
   bitmap_layer_set_bitmap(s_heart_bmap_layer, s_heart_bmap);
 }
 
+static int32_t calc_date_angle()
+{
+  static int32_t result = DEG_TO_TRIGANGLE(0); // Static, remember last angle if nothing's blocking
+
+#if defined(PBL_PLATFORM_GABBRO) || defined(PBL_PLATFORM_EMERY)
+  int8_t angle_mult = 1;
+
+  // Hour on right? Date on left
+  if (s_hour < 6)
+  {
+    angle_mult = -1;
+  }
+  
+  // Minute on bottom? Date on top
+  if ((s_minute % 45) >= 15)
+  {
+    result = DEG_TO_TRIGANGLE(DATE_BOX_ANGLE_TOP * angle_mult);
+  }
+  else
+  {
+    result = DEG_TO_TRIGANGLE(DATE_BOX_ANGLE_BOTTOM * angle_mult);
+  }
+#else
+  int32_t hour_angle = TRIG_MAX_ANGLE * s_hour / 12 + TRIG_MAX_ANGLE * s_minute / 12 / 60;
+  int32_t minute_angle = TRIG_MAX_ANGLE * s_minute / 60;
+
+  bool hour_blocking_top = (hour_angle < DEG_TO_TRIGANGLE(30)) || (hour_angle > DEG_TO_TRIGANGLE(330));
+  bool hour_blocking_bottom = (hour_angle > DEG_TO_TRIGANGLE(150)) && (hour_angle < DEG_TO_TRIGANGLE(210));
+  bool minute_blocking_top = (minute_angle < DEG_TO_TRIGANGLE(30)) || (minute_angle > DEG_TO_TRIGANGLE(330));
+  bool minute_blocking_bottom = (minute_angle > DEG_TO_TRIGANGLE(150)) && (minute_angle < DEG_TO_TRIGANGLE(210));
+
+  bool hour_on_top = (hour_angle < DEG_TO_TRIGANGLE(90)) || (hour_angle > DEG_TO_TRIGANGLE(270));
+  bool hour_on_bottom = (hour_angle >= DEG_TO_TRIGANGLE(90)) && (hour_angle <= DEG_TO_TRIGANGLE(270));
+  bool minute_on_top = (minute_angle < DEG_TO_TRIGANGLE(90)) || (minute_angle > DEG_TO_TRIGANGLE(270));
+  bool minute_on_bottom = (minute_angle >= DEG_TO_TRIGANGLE(90)) && (minute_angle <= DEG_TO_TRIGANGLE(270));
+
+  // Priority 1: dodge hour hand if blocking
+  if (hour_blocking_top)
+  {
+    result = DEG_TO_TRIGANGLE(180);
+  }
+  else if (hour_blocking_bottom)
+  {
+    result = DEG_TO_TRIGANGLE(0);
+  }
+  // Priority 2: dodge minute hand if blocking
+  else if (minute_blocking_top)
+  {
+    result = DEG_TO_TRIGANGLE(180);
+  }
+  else if (minute_blocking_bottom)
+  {
+    result = DEG_TO_TRIGANGLE(0);
+  }
+  // Priority 3: If both hands are on the same side, go to oher side
+  else if (hour_on_bottom && minute_on_bottom)
+  {
+    result = DEG_TO_TRIGANGLE(0);
+  }
+  else if (hour_on_top && minute_on_top)
+  {
+    result = DEG_TO_TRIGANGLE(180);
+  }
+#endif
+  return result;
+}
+
+static void update_time()
+{
+  time_t temp = time(NULL);
+  struct tm *tick_time = localtime(&temp);
+
+  if (DEBUG_HANDS)
+  {
+    s_minute = (tick_time->tm_sec * 5) % 60;
+    if (s_minute == 0)
+    {
+      s_hour = (s_hour + 1) % 12;
+    }
+    
+  }
+  else
+  {
+    s_hour = tick_time->tm_hour % 12;
+    s_minute = tick_time->tm_min;
+  }
+  layer_mark_dirty(s_hands_layer);
+
+  // Move date box
+  GRect date_bounds = GRect(
+    DATE_BOX_INSET, 
+    DATE_BOX_INSET, 
+    PBL_DISPLAY_WIDTH - (DATE_BOX_INSET * 2),
+    PBL_DISPLAY_HEIGHT - (DATE_BOX_INSET * 2)
+  );
+  GRect date_rect = grect_centered_from_polar(
+    date_bounds, 
+    GOvalScaleModeFitCircle, 
+    calc_date_angle(), 
+    GSize(DATE_BOX_WIDTH, DATE_BOX_HEIGHT)
+  );
+  layer_set_frame(bitmap_layer_get_layer(s_date_bmap_layer), date_rect);
+}
+
 static void main_window_load(Window *window)
 {
   Layer *window_layer = window_get_root_layer(window);
@@ -227,6 +362,25 @@ static void main_window_load(Window *window)
   s_bg_bmap = gbitmap_create_with_resource(RESOURCE_ID_BG);
   bitmap_layer_set_bitmap(s_bg_bmap_layer, s_bg_bmap);
   layer_add_child(window_layer, bitmap_layer_get_layer(s_bg_bmap_layer));
+
+  // date
+  GRect date_bounds = GRect(
+    DATE_BOX_INSET, 
+    DATE_BOX_INSET, 
+    PBL_DISPLAY_WIDTH - (DATE_BOX_INSET * 2),
+    PBL_DISPLAY_HEIGHT - (DATE_BOX_INSET * 2)
+  );
+  GRect date_rect = grect_centered_from_polar(
+    date_bounds, 
+    GOvalScaleModeFitCircle, 
+    calc_date_angle(), 
+    GSize(DATE_BOX_WIDTH, DATE_BOX_HEIGHT)
+  );
+  s_date_bmap_layer = bitmap_layer_create(date_rect);
+  s_date_bmap = gbitmap_create_with_resource(RESOURCE_ID_DATE_BOX);
+  bitmap_layer_set_compositing_mode(s_date_bmap_layer, GCompOpSet);
+  bitmap_layer_set_bitmap(s_date_bmap_layer, s_date_bmap);
+  layer_add_child(window_layer, bitmap_layer_get_layer(s_date_bmap_layer));
 
   // medallions
   GRect medallion_bounds = GRect(
@@ -257,7 +411,7 @@ static void main_window_load(Window *window)
   
   // hands
   s_hands_layer = layer_create(GRect(0, 0, PBL_DISPLAY_WIDTH, PBL_DISPLAY_HEIGHT));
-  layer_set_update_proc(s_hands_layer, draw_hands);
+  layer_set_update_proc(s_hands_layer, draw_face);
   layer_add_child(window_layer, s_hands_layer);
 
   // heart
@@ -319,25 +473,6 @@ static void main_window_unload(Window *window)
   {
     gbitmap_destroy(s_heart_bmap);
   }
-}
-
-static void update_time()
-{
-  time_t temp = time(NULL);
-  struct tm *tick_time = localtime(&temp);
-
-  if (DEBUG_HANDS)
-  {
-    s_hour = tick_time->tm_min % 12;
-    s_minute = tick_time->tm_sec;
-    
-  }
-  else
-  {
-    s_hour = tick_time->tm_hour % 12;
-    s_minute = tick_time->tm_min;
-  }
-  layer_mark_dirty(s_hands_layer);
 }
 
 static void tick_handler(struct tm *tick_time, TimeUnits units_changes)

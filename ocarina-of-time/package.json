@@ -116,6 +116,28 @@
           "type": "bitmap",
           "name": "CHARGE_0_4",
           "file": "images/heart/charge-0-4.png"
+        },
+
+        {
+          "type": "bitmap",
+          "name": "DATE_BOX",
+          "file": "images/date/date-box-large.png",
+          "targetPlatforms": [
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "DATE_BOX",
+          "file": "images/date/date-box-small.png",
+          "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "chalk",
+            "diorite",
+            "flint"
+          ]
         }
       ]
     }
