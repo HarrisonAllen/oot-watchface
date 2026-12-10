@@ -34,6 +34,8 @@
         },
         
 
+
+
         {
           "type": "bitmap",
           "name": "MEDALLION_LIGHT",
@@ -66,6 +68,8 @@
         },
         
 
+
+
         {
           "type": "bitmap",
           "name": "HEART_4_4",
@@ -92,6 +96,9 @@
           "file": "images/heart/heart-0-4.png"
         },
         
+
+
+
         {
           "type": "bitmap",
           "name": "CHARGE_4_4",
@@ -118,6 +125,9 @@
           "file": "images/heart/charge-0-4.png"
         },
 
+
+
+
         {
           "type": "bitmap",
           "name": "DATE_BOX",
@@ -131,6 +141,378 @@
           "type": "bitmap",
           "name": "DATE_BOX",
           "file": "images/date/date-box-small.png",
+          "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "chalk",
+            "diorite",
+            "flint"
+          ]
+        },
+
+
+
+
+        {
+          "type": "bitmap",
+          "name": "DAY_SUNDAY",
+          "file": "images/date/sunday-large.png",
+          "targetPlatforms": [
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "DAY_MONDAY",
+          "file": "images/date/monday-large.png",
+          "targetPlatforms": [
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "DAY_TUESDAY",
+          "file": "images/date/tuesday-large.png",
+          "targetPlatforms": [
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "DAY_WEDNESDAY",
+          "file": "images/date/wednesday-large.png",
+          "targetPlatforms": [
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "DAY_THURSDAY",
+          "file": "images/date/thursday-large.png",
+          "targetPlatforms": [
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "DAY_FRIDAY",
+          "file": "images/date/friday-large.png",
+          "targetPlatforms": [
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "DAY_SATURDAY",
+          "file": "images/date/saturday-large.png",
+          "targetPlatforms": [
+            "emery",
+            "gabbro"
+          ]
+        },
+
+
+
+
+        {
+          "type": "bitmap",
+          "name": "DAY_SUNDAY",
+          "file": "images/date/sunday-small.png",
+          "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "chalk",
+            "diorite",
+            "flint"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "DAY_MONDAY",
+          "file": "images/date/monday-small.png",
+          "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "chalk",
+            "diorite",
+            "flint"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "DAY_TUESDAY",
+          "file": "images/date/tuesday-small.png",
+          "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "chalk",
+            "diorite",
+            "flint"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "DAY_WEDNESDAY",
+          "file": "images/date/wednesday-small.png",
+          "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "chalk",
+            "diorite",
+            "flint"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "DAY_THURSDAY",
+          "file": "images/date/thursday-small.png",
+          "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "chalk",
+            "diorite",
+            "flint"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "DAY_FRIDAY",
+          "file": "images/date/friday-small.png",
+          "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "chalk",
+            "diorite",
+            "flint"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "DAY_SATURDAY",
+          "file": "images/date/saturday-small.png",
+          "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "chalk",
+            "diorite",
+            "flint"
+          ]
+        },
+
+
+
+
+        {
+          "type": "bitmap",
+          "name": "NUMBER_0",
+          "file": "images/date/0-large.png",
+          "targetPlatforms": [
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "NUMBER_1",
+          "file": "images/date/1-large.png",
+          "targetPlatforms": [
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "NUMBER_2",
+          "file": "images/date/2-large.png",
+          "targetPlatforms": [
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "NUMBER_3",
+          "file": "images/date/3-large.png",
+          "targetPlatforms": [
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "NUMBER_4",
+          "file": "images/date/4-large.png",
+          "targetPlatforms": [
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "NUMBER_5",
+          "file": "images/date/5-large.png",
+          "targetPlatforms": [
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "NUMBER_6",
+          "file": "images/date/6-large.png",
+          "targetPlatforms": [
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "NUMBER_7",
+          "file": "images/date/7-large.png",
+          "targetPlatforms": [
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "NUMBER_8",
+          "file": "images/date/8-large.png",
+          "targetPlatforms": [
+            "emery",
+            "gabbro"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "NUMBER_9",
+          "file": "images/date/9-large.png",
+          "targetPlatforms": [
+            "emery",
+            "gabbro"
+          ]
+        },
+
+
+
+        {
+          "type": "bitmap",
+          "name": "NUMBER_0",
+          "file": "images/date/0-small.png",
+          "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "chalk",
+            "diorite",
+            "flint"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "NUMBER_1",
+          "file": "images/date/1-small.png",
+          "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "chalk",
+            "diorite",
+            "flint"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "NUMBER_2",
+          "file": "images/date/2-small.png",
+          "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "chalk",
+            "diorite",
+            "flint"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "NUMBER_3",
+          "file": "images/date/3-small.png",
+          "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "chalk",
+            "diorite",
+            "flint"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "NUMBER_4",
+          "file": "images/date/4-small.png",
+          "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "chalk",
+            "diorite",
+            "flint"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "NUMBER_5",
+          "file": "images/date/5-small.png",
+          "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "chalk",
+            "diorite",
+            "flint"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "NUMBER_6",
+          "file": "images/date/6-small.png",
+          "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "chalk",
+            "diorite",
+            "flint"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "NUMBER_7",
+          "file": "images/date/7-small.png",
+          "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "chalk",
+            "diorite",
+            "flint"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "NUMBER_8",
+          "file": "images/date/8-small.png",
+          "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "chalk",
+            "diorite",
+            "flint"
+          ]
+        },
+        {
+          "type": "bitmap",
+          "name": "NUMBER_9",
+          "file": "images/date/9-small.png",
           "targetPlatforms": [
             "aplite",
             "basalt",

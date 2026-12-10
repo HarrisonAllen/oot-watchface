@@ -70,29 +70,47 @@ static Layer *s_hands_layer;
 #if defined(PBL_PLATFORM_GABBRO) || defined(PBL_PLATFORM_EMERY)
 #define DATE_BOX_WIDTH 54
 #define DATE_BOX_HEIGHT 25
-#define LETTER_WIDTH 11
-#define LETTER_HEIGHT 15
-#define NUMBER_WIDTH 10
-#define NUMBER_HEIGHT 15
 #define DATE_BOX_ANGLE_TOP 45
 #define DATE_BOX_ANGLE_BOTTOM 135
+// - Days/Numbers
+#define DAY_X 7
+#define DAY_Y 5
+#define DATE_X 25
+#define DATE_Y 5
+#define DATE_2_X 37
+#define DATE_2_Y 5
+#define DAY_WIDTH 11
+#define DAY_HEIGHT 15
+#define DATE_WIDTH 10
+#define DATE_HEIGHT 15
 #else
 #define DATE_BOX_WIDTH 48
 #define DATE_BOX_HEIGHT 22
-#define LETTER_WIDTH 11
-#define LETTER_HEIGHT 15
-#define NUMBER_WIDTH 10
-#define NUMBER_HEIGHT 15
 #define DATE_BOX_ANGLE_TOP 30
 #define DATE_BOX_ANGLE_BOTTOM 150
+// - Letters/Numbers
+#define DAY_X 7
+#define DAY_Y 5
+#define DATE_X 23
+#define DATE_Y 5
+#define DATE_2_X 33
+#define DATE_2_Y 5
+#define DAY_WIDTH 9
+#define DAY_HEIGHT 12
+#define DATE_WIDTH 8
+#define DATE_HEIGHT 12
 #endif
 #if defined(PBL_PLATFORM_GABBRO) || defined(PBL_PLATFORM_EMERY)
 #define DATE_BOX_INSET (MEDALLION_INSET + MEDALLION_RADIUS + DATE_BOX_WIDTH / 2)
 #else
 #define DATE_BOX_INSET (MEDALLION_INSET + MEDALLION_RADIUS + DATE_BOX_HEIGHT / 2)
 #endif
-static BitmapLayer *s_date_bmap_layer;
-static GBitmap *s_date_bmap;
+static BitmapLayer *s_date_box_bmap_layer;
+static GBitmap *s_date_box_bmap;
+static BitmapLayer *s_day_bmap_layer;
+static GBitmap *s_day_bmap;
+static BitmapLayer *s_date_bmap_layer, *s_date_2_bmap_layer;
+static GBitmap *s_date_bmap, *s_date_2_bmap;
 
 // Heart (Battery)
 #define HEART_WIDTH 28
@@ -309,10 +327,47 @@ static int32_t calc_date_angle()
   return result;
 }
 
-static void update_time()
+static void set_date_bmaps()
 {
   time_t temp = time(NULL);
   struct tm *tick_time = localtime(&temp);
+  if (DEBUG_HANDS)
+  {
+    tick_time->tm_wday = tick_time->tm_sec % 7;
+    tick_time->tm_mday = (tick_time->tm_sec % 31) + 1;
+  }
+
+  // Day (Sunday + weekday)
+  if (s_day_bmap != NULL)
+  {
+    gbitmap_destroy(s_day_bmap);
+  }
+  s_day_bmap = gbitmap_create_with_resource(RESOURCE_ID_DAY_SUNDAY + tick_time->tm_wday);
+  bitmap_layer_set_bitmap(s_day_bmap_layer, s_day_bmap);
+
+  // Date (0 + (mday / 10))
+  if (s_date_bmap != NULL)
+  {
+    gbitmap_destroy(s_date_bmap);
+  }
+  s_date_bmap = gbitmap_create_with_resource(RESOURCE_ID_NUMBER_0 + (tick_time->tm_mday / 10));
+  bitmap_layer_set_bitmap(s_date_bmap_layer, s_date_bmap);
+
+  // Date 2 (0 + (mday % 10))
+  if (s_date_2_bmap != NULL)
+  {
+    gbitmap_destroy(s_date_2_bmap);
+  }
+  s_date_2_bmap = gbitmap_create_with_resource(RESOURCE_ID_NUMBER_0 + (tick_time->tm_mday % 10));
+  bitmap_layer_set_bitmap(s_date_2_bmap_layer, s_date_2_bmap);
+}
+
+static void update_time()
+{
+  time_t temp_time = time(NULL);
+  struct tm *tick_time = localtime(&temp_time);
+
+  static int last_mday = -1;
 
   if (DEBUG_HANDS)
   {
@@ -337,13 +392,43 @@ static void update_time()
     PBL_DISPLAY_WIDTH - (DATE_BOX_INSET * 2),
     PBL_DISPLAY_HEIGHT - (DATE_BOX_INSET * 2)
   );
-  GRect date_rect = grect_centered_from_polar(
+  GRect date_box_rect = grect_centered_from_polar(
     date_bounds, 
     GOvalScaleModeFitCircle, 
     calc_date_angle(), 
     GSize(DATE_BOX_WIDTH, DATE_BOX_HEIGHT)
   );
+  layer_set_frame(bitmap_layer_get_layer(s_date_box_bmap_layer), date_box_rect);
+  // - day
+  GRect day_rect = GRect(
+    date_box_rect.origin.x + DAY_X,
+    date_box_rect.origin.y + DAY_Y,
+    DAY_WIDTH,
+    DAY_HEIGHT
+  );
+  layer_set_frame(bitmap_layer_get_layer(s_day_bmap_layer), day_rect);
+  // - date (first digit)
+  GRect date_rect = GRect(
+    date_box_rect.origin.x + DATE_X,
+    date_box_rect.origin.y + DATE_Y,
+    DATE_WIDTH,
+    DATE_HEIGHT
+  );
   layer_set_frame(bitmap_layer_get_layer(s_date_bmap_layer), date_rect);
+  // - date (second digit)
+  GRect date_2_rect = GRect(
+    date_box_rect.origin.x + DATE_2_X,
+    date_box_rect.origin.y + DATE_2_Y,
+    DATE_WIDTH,
+    DATE_HEIGHT
+  );
+  layer_set_frame(bitmap_layer_get_layer(s_date_2_bmap_layer), date_2_rect);
+  // Update date bitmaps if it's a new day
+  if (last_mday != tick_time->tm_mday || DEBUG_HANDS)
+  {
+    set_date_bmaps();
+    last_mday = tick_time->tm_mday;
+  }
 }
 
 static void main_window_load(Window *window)
@@ -363,24 +448,54 @@ static void main_window_load(Window *window)
   bitmap_layer_set_bitmap(s_bg_bmap_layer, s_bg_bmap);
   layer_add_child(window_layer, bitmap_layer_get_layer(s_bg_bmap_layer));
 
-  // date
+  // date box
+  // - box
   GRect date_bounds = GRect(
     DATE_BOX_INSET, 
     DATE_BOX_INSET, 
     PBL_DISPLAY_WIDTH - (DATE_BOX_INSET * 2),
     PBL_DISPLAY_HEIGHT - (DATE_BOX_INSET * 2)
   );
-  GRect date_rect = grect_centered_from_polar(
+  GRect date_box_rect = grect_centered_from_polar(
     date_bounds, 
     GOvalScaleModeFitCircle, 
     calc_date_angle(), 
     GSize(DATE_BOX_WIDTH, DATE_BOX_HEIGHT)
   );
+  s_date_box_bmap_layer = bitmap_layer_create(date_box_rect);
+  s_date_box_bmap = gbitmap_create_with_resource(RESOURCE_ID_DATE_BOX);
+  bitmap_layer_set_compositing_mode(s_date_box_bmap_layer, GCompOpSet);
+  bitmap_layer_set_bitmap(s_date_box_bmap_layer, s_date_box_bmap);
+  layer_add_child(window_layer, bitmap_layer_get_layer(s_date_box_bmap_layer));
+  // - day
+  GRect day_rect = GRect(
+    date_box_rect.origin.x + DAY_X,
+    date_box_rect.origin.y + DAY_Y,
+    DAY_WIDTH,
+    DAY_HEIGHT
+  );
+  s_day_bmap_layer = bitmap_layer_create(day_rect);
+  layer_add_child(window_layer, bitmap_layer_get_layer(s_day_bmap_layer));
+  // - date (first digit)
+  GRect date_rect = GRect(
+    date_box_rect.origin.x + DATE_X,
+    date_box_rect.origin.y + DATE_Y,
+    DATE_WIDTH,
+    DATE_HEIGHT
+  );
   s_date_bmap_layer = bitmap_layer_create(date_rect);
-  s_date_bmap = gbitmap_create_with_resource(RESOURCE_ID_DATE_BOX);
-  bitmap_layer_set_compositing_mode(s_date_bmap_layer, GCompOpSet);
-  bitmap_layer_set_bitmap(s_date_bmap_layer, s_date_bmap);
   layer_add_child(window_layer, bitmap_layer_get_layer(s_date_bmap_layer));
+  // - date (second digit)
+  GRect date_2_rect = GRect(
+    date_box_rect.origin.x + DATE_2_X,
+    date_box_rect.origin.y + DATE_2_Y,
+    DATE_WIDTH,
+    DATE_HEIGHT
+  );
+  s_date_2_bmap_layer = bitmap_layer_create(date_2_rect);
+  layer_add_child(window_layer, bitmap_layer_get_layer(s_date_2_bmap_layer));
+  // set the images
+  set_date_bmaps();
 
   // medallions
   GRect medallion_bounds = GRect(
@@ -447,7 +562,7 @@ static void main_window_unload(Window *window)
   }
   for (uint8_t i = 0; i < MEDALLION_COUNT; i++)
   {
-    if (s_medallion_bmap_layers[i])
+    if (s_medallion_bmap_layers[i] != NULL)
     {
       bitmap_layer_destroy(s_medallion_bmap_layers[i]);
     }
@@ -455,6 +570,22 @@ static void main_window_unload(Window *window)
   if (s_heart_bmap_layer != NULL)
   {
     bitmap_layer_destroy(s_heart_bmap_layer);
+  }
+  if (s_date_box_bmap_layer != NULL)
+  {
+    bitmap_layer_destroy(s_date_box_bmap_layer);
+  }
+  if (s_day_bmap_layer != NULL)
+  {
+    bitmap_layer_destroy(s_day_bmap_layer);
+  }
+  if (s_date_bmap_layer != NULL)
+  {
+    bitmap_layer_destroy(s_date_bmap_layer);
+  }
+  if (s_date_2_bmap_layer != NULL)
+  {
+    bitmap_layer_destroy(s_date_2_bmap_layer);
   }
 
   // unload gbitmaps
@@ -464,7 +595,7 @@ static void main_window_unload(Window *window)
   }
   for (uint8_t i = 0; i < MEDALLION_COUNT; i++)
   {
-    if (s_medallion_bmaps[i])
+    if (s_medallion_bmaps[i] != NULL)
     {
       gbitmap_destroy(s_medallion_bmaps[i]);
     }
@@ -472,6 +603,22 @@ static void main_window_unload(Window *window)
   if (s_heart_bmap != NULL)
   {
     gbitmap_destroy(s_heart_bmap);
+  }
+  if (s_date_box_bmap != NULL)
+  {
+    gbitmap_destroy(s_date_box_bmap);
+  }
+  if (s_day_bmap != NULL)
+  {
+    gbitmap_destroy(s_day_bmap);
+  }
+  if (s_date_bmap != NULL)
+  {
+    gbitmap_destroy(s_date_bmap);
+  }
+  if (s_date_2_bmap != NULL)
+  {
+    gbitmap_destroy(s_date_2_bmap);
   }
 }
 
