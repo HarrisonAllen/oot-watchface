@@ -130,6 +130,15 @@
 
         {
           "type": "bitmap",
+          "name": "NO_BT",
+          "file": "images/heart/no-bluetooth.png"
+        },
+
+
+
+
+        {
+          "type": "bitmap",
           "name": "DATE_BOX",
           "file": "images/date/date-box-large.png",
           "targetPlatforms": [

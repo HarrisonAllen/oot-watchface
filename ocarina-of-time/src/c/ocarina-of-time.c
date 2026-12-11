@@ -73,12 +73,12 @@ static Layer *s_hands_layer;
 #define DATE_BOX_ANGLE_TOP 45
 #define DATE_BOX_ANGLE_BOTTOM 135
 // - Days/Numbers
-#define DAY_X 7
-#define DAY_Y 5
-#define DATE_X 25
-#define DATE_Y 5
-#define DATE_2_X 37
-#define DATE_2_Y 5
+#define DAY_X_OFFSET 7
+#define DAY_Y_OFFSET 5
+#define DATE_X_OFFSET 25
+#define DATE_Y_OFFSET 5
+#define DATE_2_X_OFFSET 37
+#define DATE_2_Y_OFFSET 5
 #define DAY_WIDTH 11
 #define DAY_HEIGHT 15
 #define DATE_WIDTH 10
@@ -89,12 +89,12 @@ static Layer *s_hands_layer;
 #define DATE_BOX_ANGLE_TOP 30
 #define DATE_BOX_ANGLE_BOTTOM 150
 // - Letters/Numbers
-#define DAY_X 7
-#define DAY_Y 5
-#define DATE_X 23
-#define DATE_Y 5
-#define DATE_2_X 33
-#define DATE_2_Y 5
+#define DAY_X_OFFSET 7
+#define DAY_Y_OFFSET 5
+#define DATE_X_OFFSET 23
+#define DATE_Y_OFFSET 5
+#define DATE_2_X_OFFSET 33
+#define DATE_2_Y_OFFSET 5
 #define DAY_WIDTH 9
 #define DAY_HEIGHT 12
 #define DATE_WIDTH 8
@@ -117,6 +117,13 @@ static GBitmap *s_date_bmap, *s_date_2_bmap;
 #define HEART_HEIGHT 24
 static BitmapLayer *s_heart_bmap_layer;
 static GBitmap *s_heart_bmap;
+// No Bluetooth Symbol
+#define NO_BT_WIDTH 13
+#define NO_BT_HEIGHT 13
+#define NO_BT_X_OFFSET -1
+#define NO_BT_Y_OFFSET -1
+static BitmapLayer *s_no_bt_bmap_layer;
+static GBitmap *s_no_bt_bmap;
 
 static void draw_ticks(Layer *layer, GContext *ctx)
 {
@@ -260,6 +267,11 @@ static void draw_battery(BatteryChargeState state) {
   bitmap_layer_set_bitmap(s_heart_bmap_layer, s_heart_bmap);
 }
 
+static void bt_conn_callback(bool connected)
+{
+  layer_set_hidden(bitmap_layer_get_layer(s_no_bt_bmap_layer), connected);
+}
+
 static int32_t calc_date_angle()
 {
   static int32_t result = DEG_TO_TRIGANGLE(0); // Static, remember last angle if nothing's blocking
@@ -401,24 +413,24 @@ static void update_time()
   layer_set_frame(bitmap_layer_get_layer(s_date_box_bmap_layer), date_box_rect);
   // - day
   GRect day_rect = GRect(
-    date_box_rect.origin.x + DAY_X,
-    date_box_rect.origin.y + DAY_Y,
+    date_box_rect.origin.x + DAY_X_OFFSET,
+    date_box_rect.origin.y + DAY_Y_OFFSET,
     DAY_WIDTH,
     DAY_HEIGHT
   );
   layer_set_frame(bitmap_layer_get_layer(s_day_bmap_layer), day_rect);
   // - date (first digit)
   GRect date_rect = GRect(
-    date_box_rect.origin.x + DATE_X,
-    date_box_rect.origin.y + DATE_Y,
+    date_box_rect.origin.x + DATE_X_OFFSET,
+    date_box_rect.origin.y + DATE_Y_OFFSET,
     DATE_WIDTH,
     DATE_HEIGHT
   );
   layer_set_frame(bitmap_layer_get_layer(s_date_bmap_layer), date_rect);
   // - date (second digit)
   GRect date_2_rect = GRect(
-    date_box_rect.origin.x + DATE_2_X,
-    date_box_rect.origin.y + DATE_2_Y,
+    date_box_rect.origin.x + DATE_2_X_OFFSET,
+    date_box_rect.origin.y + DATE_2_Y_OFFSET,
     DATE_WIDTH,
     DATE_HEIGHT
   );
@@ -469,8 +481,8 @@ static void main_window_load(Window *window)
   layer_add_child(window_layer, bitmap_layer_get_layer(s_date_box_bmap_layer));
   // - day
   GRect day_rect = GRect(
-    date_box_rect.origin.x + DAY_X,
-    date_box_rect.origin.y + DAY_Y,
+    date_box_rect.origin.x + DAY_X_OFFSET,
+    date_box_rect.origin.y + DAY_Y_OFFSET,
     DAY_WIDTH,
     DAY_HEIGHT
   );
@@ -478,8 +490,8 @@ static void main_window_load(Window *window)
   layer_add_child(window_layer, bitmap_layer_get_layer(s_day_bmap_layer));
   // - date (first digit)
   GRect date_rect = GRect(
-    date_box_rect.origin.x + DATE_X,
-    date_box_rect.origin.y + DATE_Y,
+    date_box_rect.origin.x + DATE_X_OFFSET,
+    date_box_rect.origin.y + DATE_Y_OFFSET,
     DATE_WIDTH,
     DATE_HEIGHT
   );
@@ -487,8 +499,8 @@ static void main_window_load(Window *window)
   layer_add_child(window_layer, bitmap_layer_get_layer(s_date_bmap_layer));
   // - date (second digit)
   GRect date_2_rect = GRect(
-    date_box_rect.origin.x + DATE_2_X,
-    date_box_rect.origin.y + DATE_2_Y,
+    date_box_rect.origin.x + DATE_2_X_OFFSET,
+    date_box_rect.origin.y + DATE_2_Y_OFFSET,
     DATE_WIDTH,
     DATE_HEIGHT
   );
@@ -541,6 +553,19 @@ static void main_window_load(Window *window)
   bitmap_layer_set_compositing_mode(s_heart_bmap_layer, GCompOpSet);
   bitmap_layer_set_bitmap(s_heart_bmap_layer, s_heart_bmap);
   layer_add_child(window_layer, bitmap_layer_get_layer(s_heart_bmap_layer));
+
+  // no bt x
+  GRect no_bt_rect = GRect(
+    heart_rect.origin.x + NO_BT_X_OFFSET,
+    heart_rect.origin.y + NO_BT_Y_OFFSET,
+    NO_BT_WIDTH,
+    NO_BT_HEIGHT
+  );
+  s_no_bt_bmap_layer = bitmap_layer_create(no_bt_rect);
+  s_no_bt_bmap = gbitmap_create_with_resource(RESOURCE_ID_NO_BT);
+  bitmap_layer_set_compositing_mode(s_no_bt_bmap_layer, GCompOpSet);
+  bitmap_layer_set_bitmap(s_no_bt_bmap_layer, s_no_bt_bmap);
+  layer_add_child(window_layer, bitmap_layer_get_layer(s_no_bt_bmap_layer));
 }
 
 static void main_window_unload(Window *window)
@@ -570,6 +595,10 @@ static void main_window_unload(Window *window)
   if (s_heart_bmap_layer != NULL)
   {
     bitmap_layer_destroy(s_heart_bmap_layer);
+  }
+  if (s_no_bt_bmap_layer != NULL)
+  {
+    bitmap_layer_destroy(s_no_bt_bmap_layer);
   }
   if (s_date_box_bmap_layer != NULL)
   {
@@ -603,6 +632,10 @@ static void main_window_unload(Window *window)
   if (s_heart_bmap != NULL)
   {
     gbitmap_destroy(s_heart_bmap);
+  }
+  if (s_no_bt_bmap != NULL)
+  {
+    gbitmap_destroy(s_no_bt_bmap);
   }
   if (s_date_box_bmap != NULL)
   {
@@ -657,6 +690,11 @@ static void init()
   // battery
   battery_state_service_subscribe(draw_battery);
   draw_battery(battery_state_service_peek());
+  // bluetooth
+  connection_service_subscribe((ConnectionHandlers) {
+    .pebble_app_connection_handler = bt_conn_callback
+  });
+  bt_conn_callback(connection_service_peek_pebble_app_connection());
 }
 
 static void deinit()
