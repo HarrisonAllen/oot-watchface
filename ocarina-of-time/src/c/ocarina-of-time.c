@@ -68,34 +68,34 @@ static Layer *s_hands_layer;
 
 // Date Box
 #if defined(PBL_PLATFORM_GABBRO) || defined(PBL_PLATFORM_EMERY)
-#define DATE_BOX_WIDTH 54
+#define DATE_BOX_WIDTH 58
 #define DATE_BOX_HEIGHT 25
 #define DATE_BOX_ANGLE_TOP 45
 #define DATE_BOX_ANGLE_BOTTOM 135
 // - Days/Numbers
 #define DAY_X_OFFSET 7
 #define DAY_Y_OFFSET 5
-#define DATE_X_OFFSET 25
+#define DATE_X_OFFSET 29
 #define DATE_Y_OFFSET 5
-#define DATE_2_X_OFFSET 37
+#define DATE_2_X_OFFSET 41
 #define DATE_2_Y_OFFSET 5
-#define DAY_WIDTH 11
+#define DAY_WIDTH 15
 #define DAY_HEIGHT 15
 #define DATE_WIDTH 10
 #define DATE_HEIGHT 15
 #else
-#define DATE_BOX_WIDTH 48
+#define DATE_BOX_WIDTH 50
 #define DATE_BOX_HEIGHT 22
 #define DATE_BOX_ANGLE_TOP 30
 #define DATE_BOX_ANGLE_BOTTOM 150
 // - Letters/Numbers
 #define DAY_X_OFFSET 7
 #define DAY_Y_OFFSET 5
-#define DATE_X_OFFSET 23
+#define DATE_X_OFFSET 25
 #define DATE_Y_OFFSET 5
-#define DATE_2_X_OFFSET 33
+#define DATE_2_X_OFFSET 35
 #define DATE_2_Y_OFFSET 5
-#define DAY_WIDTH 9
+#define DAY_WIDTH 11
 #define DAY_HEIGHT 12
 #define DATE_WIDTH 8
 #define DATE_HEIGHT 12
@@ -118,10 +118,10 @@ static GBitmap *s_date_bmap, *s_date_2_bmap;
 static BitmapLayer *s_heart_bmap_layer;
 static GBitmap *s_heart_bmap;
 // No Bluetooth Symbol
-#define NO_BT_WIDTH 13
-#define NO_BT_HEIGHT 13
-#define NO_BT_X_OFFSET -1
-#define NO_BT_Y_OFFSET -1
+#define NO_BT_WIDTH 15
+#define NO_BT_HEIGHT 14
+#define NO_BT_X_OFFSET (HEART_WIDTH / 2 + 2)
+#define NO_BT_Y_OFFSET 1
 static BitmapLayer *s_no_bt_bmap_layer;
 static GBitmap *s_no_bt_bmap;
 
