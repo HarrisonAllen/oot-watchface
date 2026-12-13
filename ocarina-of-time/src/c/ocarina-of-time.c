@@ -131,6 +131,25 @@ static GBitmap *s_date_bmap, *s_date_2_bmap;
 #define HEART_HEIGHT 24
 static BitmapLayer *s_heart_bmap_layer;
 static GBitmap *s_heart_bmap;
+// Heart Fill
+#define HEART_FILL_WIDTH 20
+#define HEART_FILL_HEIGHT 20
+#define HEART_FILL_X_OFFSET ((HEART_WIDTH - HEART_FILL_WIDTH) / 2)
+#define HEART_FILL_Y_OFFSET ((HEART_HEIGHT - HEART_FILL_HEIGHT) / 2)
+static BitmapLayer *s_heart_fill_bmap_layer;
+static GBitmap *s_heart_fill_bmap;
+#define NUM_CHARGE_LEVELS 9
+static uint32_t CHARGE_IDS[NUM_CHARGE_LEVELS] = {
+  RESOURCE_ID_HEART_0_8,
+  RESOURCE_ID_HEART_1_8,
+  RESOURCE_ID_HEART_2_8,
+  RESOURCE_ID_HEART_3_8,
+  RESOURCE_ID_HEART_4_8,
+  RESOURCE_ID_HEART_5_8,
+  RESOURCE_ID_HEART_6_8,
+  RESOURCE_ID_HEART_7_8,
+  RESOURCE_ID_HEART_8_8
+};
 // No Bluetooth Symbol
 #define NO_BT_WIDTH 15
 #define NO_BT_HEIGHT 14
@@ -254,31 +273,35 @@ static void draw_face(Layer *layer, GContext *ctx)
 }
 
 static void draw_battery(BatteryChargeState state) {
-  if (s_heart_bmap != NULL)
+  static int8_t last_charge_state = -1;
+  static int8_t last_charge_level = -1;
+
+  if (last_charge_state != state.is_charging)
   {
-    gbitmap_destroy(s_heart_bmap);
+    if (s_heart_bmap != NULL)
+    {
+      gbitmap_destroy(s_heart_bmap);
+    }
+    s_heart_bmap = gbitmap_create_with_resource(state.is_charging ? RESOURCE_ID_CHARGE : RESOURCE_ID_HEART);
+    bitmap_layer_set_bitmap(s_heart_bmap_layer, s_heart_bmap);
+    last_charge_state = state.is_charging;
   }
-  if (state.charge_percent > 80)
+
+  int8_t new_charge_level = state.charge_percent / 11;
+  if (new_charge_level > (NUM_CHARGE_LEVELS - 1))
   {
-    s_heart_bmap = gbitmap_create_with_resource(state.is_charging ? RESOURCE_ID_CHARGE_4_4 : RESOURCE_ID_HEART_4_4);
+    new_charge_level = NUM_CHARGE_LEVELS - 1;
   }
-  else if (state.charge_percent > 60)
+  if (last_charge_level != new_charge_level)
   {
-    s_heart_bmap = gbitmap_create_with_resource(state.is_charging ? RESOURCE_ID_CHARGE_3_4 : RESOURCE_ID_HEART_3_4);
+    if (s_heart_fill_bmap != NULL)
+    {
+      gbitmap_destroy(s_heart_fill_bmap);
+    }
+    s_heart_fill_bmap = gbitmap_create_with_resource(CHARGE_IDS[new_charge_level]);
+    bitmap_layer_set_bitmap(s_heart_fill_bmap_layer, s_heart_fill_bmap);
+    last_charge_level = new_charge_level;
   }
-  else if (state.charge_percent > 40)
-  {
-    s_heart_bmap = gbitmap_create_with_resource(state.is_charging ? RESOURCE_ID_CHARGE_2_4 : RESOURCE_ID_HEART_2_4);
-  }
-  else if (state.charge_percent > 20)
-  {
-    s_heart_bmap = gbitmap_create_with_resource(state.is_charging ? RESOURCE_ID_CHARGE_1_4 : RESOURCE_ID_HEART_1_4);
-  }
-  else
-  {
-    s_heart_bmap = gbitmap_create_with_resource(state.is_charging ? RESOURCE_ID_CHARGE_0_4 : RESOURCE_ID_HEART_0_4);
-  }
-  bitmap_layer_set_bitmap(s_heart_bmap_layer, s_heart_bmap);
 }
 
 static void bt_conn_callback(bool connected)
@@ -580,10 +603,19 @@ static void main_window_load(Window *window)
     HEART_HEIGHT
   );
   s_heart_bmap_layer = bitmap_layer_create(heart_rect);
-  s_heart_bmap = gbitmap_create_with_resource(RESOURCE_ID_HEART_4_4);
   bitmap_layer_set_compositing_mode(s_heart_bmap_layer, GCompOpSet);
-  bitmap_layer_set_bitmap(s_heart_bmap_layer, s_heart_bmap);
   layer_add_child(window_layer, bitmap_layer_get_layer(s_heart_bmap_layer));
+
+  // heart fill blockout
+  GRect heart_fill_rect = GRect(
+    heart_rect.origin.x + HEART_FILL_X_OFFSET,
+    heart_rect.origin.y + HEART_FILL_Y_OFFSET,
+    HEART_FILL_WIDTH,
+    HEART_FILL_HEIGHT
+  );
+  s_heart_fill_bmap_layer = bitmap_layer_create(heart_fill_rect);
+  bitmap_layer_set_compositing_mode(s_heart_fill_bmap_layer, GCompOpSet);
+  layer_add_child(window_layer, bitmap_layer_get_layer(s_heart_fill_bmap_layer));
 
   // no bt x
   GRect no_bt_rect = GRect(
@@ -627,6 +659,10 @@ static void main_window_unload(Window *window)
   {
     bitmap_layer_destroy(s_heart_bmap_layer);
   }
+  if (s_heart_fill_bmap_layer != NULL)
+  {
+    bitmap_layer_destroy(s_heart_fill_bmap_layer);
+  }
   if (s_no_bt_bmap_layer != NULL)
   {
     bitmap_layer_destroy(s_no_bt_bmap_layer);
@@ -663,6 +699,10 @@ static void main_window_unload(Window *window)
   if (s_heart_bmap != NULL)
   {
     gbitmap_destroy(s_heart_bmap);
+  }
+  if (s_heart_fill_bmap != NULL)
+  {
+    gbitmap_destroy(s_heart_fill_bmap);
   }
   if (s_no_bt_bmap != NULL)
   {

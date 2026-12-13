@@ -77,57 +77,58 @@
 
         {
           "type": "bitmap",
-          "name": "HEART_4_4",
-          "file": "images/heart/heart-4-4.png"
+          "name": "HEART",
+          "file": "images/heart/heart.png"
         },
         {
           "type": "bitmap",
-          "name": "HEART_3_4",
-          "file": "images/heart/heart-3-4.png"
+          "name": "CHARGE",
+          "file": "images/heart/charge.png"
         },
         {
           "type": "bitmap",
-          "name": "HEART_2_4",
-          "file": "images/heart/heart-2-4.png"
+          "name": "HEART_8_8",
+          "file": "images/heart/8-8.png"
         },
         {
           "type": "bitmap",
-          "name": "HEART_1_4",
-          "file": "images/heart/heart-1-4.png"
+          "name": "HEART_7_8",
+          "file": "images/heart/7-8.png"
         },
         {
           "type": "bitmap",
-          "name": "HEART_0_4",
-          "file": "images/heart/heart-0-4.png"
-        },
-        
-
-
-
-        {
-          "type": "bitmap",
-          "name": "CHARGE_4_4",
-          "file": "images/heart/charge-4-4.png"
+          "name": "HEART_6_8",
+          "file": "images/heart/6-8.png"
         },
         {
           "type": "bitmap",
-          "name": "CHARGE_3_4",
-          "file": "images/heart/charge-3-4.png"
+          "name": "HEART_5_8",
+          "file": "images/heart/5-8.png"
         },
         {
           "type": "bitmap",
-          "name": "CHARGE_2_4",
-          "file": "images/heart/charge-2-4.png"
+          "name": "HEART_4_8",
+          "file": "images/heart/4-8.png"
         },
         {
           "type": "bitmap",
-          "name": "CHARGE_1_4",
-          "file": "images/heart/charge-1-4.png"
+          "name": "HEART_3_8",
+          "file": "images/heart/3-8.png"
         },
         {
           "type": "bitmap",
-          "name": "CHARGE_0_4",
-          "file": "images/heart/charge-0-4.png"
+          "name": "HEART_2_8",
+          "file": "images/heart/2-8.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "HEART_1_8",
+          "file": "images/heart/1-8.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "HEART_0_8",
+          "file": "images/heart/0-8.png"
         },
 
 
