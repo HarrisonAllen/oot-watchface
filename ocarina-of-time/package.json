@@ -29,8 +29,13 @@
       "media": [
         {
             "type": "bitmap", 
-            "name": "BG", 
-            "file": "images/backgrounds/bg.png"
+            "name": "BG_TEMPLE", 
+            "file": "images/backgrounds/temple/temple.png"
+        },
+        {
+            "type": "bitmap", 
+            "name": "BG_FIELD", 
+            "file": "images/backgrounds/field/field.png"
         },
         
 

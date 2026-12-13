@@ -14,6 +14,20 @@ static uint8_t s_minute, s_hour;
 #define BG_HEIGHT (PBL_DISPLAY_HEIGHT)
 static BitmapLayer *s_bg_bmap_layer;
 static GBitmap *s_bg_bmap;
+static uint32_t BG_IDS[12] = {
+  RESOURCE_ID_BG_TEMPLE, // 12
+  RESOURCE_ID_BG_TEMPLE, // 1
+  RESOURCE_ID_BG_TEMPLE, // 2
+  RESOURCE_ID_BG_TEMPLE, // 3
+  RESOURCE_ID_BG_TEMPLE, // 4
+  RESOURCE_ID_BG_TEMPLE, // 5
+  RESOURCE_ID_BG_TEMPLE, // 6
+  RESOURCE_ID_BG_TEMPLE, // 7
+  RESOURCE_ID_BG_TEMPLE, // 8
+  RESOURCE_ID_BG_FIELD,  // 9
+  RESOURCE_ID_BG_TEMPLE, // 10
+  RESOURCE_ID_BG_TEMPLE  // 11
+};
 
 // Medallions
 #define MEDALLION_WIDTH 34
@@ -374,12 +388,23 @@ static void set_date_bmaps()
   bitmap_layer_set_bitmap(s_date_2_bmap_layer, s_date_2_bmap);
 }
 
+static void set_bg_bmap()
+{
+  if (s_bg_bmap != NULL)
+  {
+    gbitmap_destroy(s_bg_bmap);
+  }
+  s_bg_bmap = gbitmap_create_with_resource(BG_IDS[s_hour]);
+  bitmap_layer_set_bitmap(s_bg_bmap_layer, s_bg_bmap);
+}
+
 static void update_time()
 {
   time_t temp_time = time(NULL);
   struct tm *tick_time = localtime(&temp_time);
 
   static int last_mday = -1;
+  static uint8_t last_hour = -1;
 
   if (DEBUG_HANDS)
   {
@@ -441,6 +466,13 @@ static void update_time()
     set_date_bmaps();
     last_mday = tick_time->tm_mday;
   }
+
+  // Update bg bmap if hour changes
+  if (last_hour != s_hour)
+  {
+    set_bg_bmap();
+    last_hour = s_hour;
+  }
 }
 
 static void main_window_load(Window *window)
@@ -456,9 +488,8 @@ static void main_window_load(Window *window)
     BG_HEIGHT
   );
   s_bg_bmap_layer = bitmap_layer_create(bg_rect);
-  s_bg_bmap = gbitmap_create_with_resource(RESOURCE_ID_BG);
-  bitmap_layer_set_bitmap(s_bg_bmap_layer, s_bg_bmap);
   layer_add_child(window_layer, bitmap_layer_get_layer(s_bg_bmap_layer));
+  set_bg_bmap();
 
   // date box
   // - box
