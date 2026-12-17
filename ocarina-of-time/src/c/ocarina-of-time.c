@@ -88,15 +88,15 @@ static Layer *s_hands_layer;
 #define DATE_BOX_ANGLE_BOTTOM 135
 // - Days/Numbers
 #define DAY_X_OFFSET 7
-#define DAY_Y_OFFSET 5
+#define DAY_Y_OFFSET 6
 #define DATE_X_OFFSET 29
-#define DATE_Y_OFFSET 5
+#define DATE_Y_OFFSET 6
 #define DATE_2_X_OFFSET 41
-#define DATE_2_Y_OFFSET 5
+#define DATE_2_Y_OFFSET 6
 #define DAY_WIDTH 15
-#define DAY_HEIGHT 15
+#define DAY_HEIGHT 13
 #define DATE_WIDTH 10
-#define DATE_HEIGHT 15
+#define DATE_HEIGHT 13
 #else
 #define DATE_BOX_WIDTH 50
 #define DATE_BOX_HEIGHT 22
